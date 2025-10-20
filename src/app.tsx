@@ -101,7 +101,11 @@ export default function Chat() {
     );
   };
 
-  const handleCodeReview = async (code: string, language: string, context?: string) => {
+  const handleCodeReview = async (
+    code: string,
+    language: string,
+    context?: string
+  ) => {
     setIsAnalyzing(true);
     const reviewPrompt = `Please review this ${language} code:
 
@@ -109,16 +113,14 @@ export default function Chat() {
 ${code}
 \`\`\`
 
-Context: ${context || 'No additional context provided'}
+Context: ${context || "No additional context provided"}
 
 Please perform a comprehensive code review including security analysis, performance checks, bug detection, and best practices verification.`;
 
-    await sendMessage(
-      {
-        role: "user",
-        parts: [{ type: "text", text: reviewPrompt }]
-      }
-    );
+    await sendMessage({
+      role: "user",
+      parts: [{ type: "text", text: reviewPrompt }]
+    });
     setIsAnalyzing(false);
   };
 
@@ -219,7 +221,7 @@ Please perform a comprehensive code review including security analysis, performa
               </h3>
             </div>
             <div className="flex-1 overflow-y-auto p-4 min-h-0">
-              <CodeReviewInterface 
+              <CodeReviewInterface
                 onCodeSubmit={handleCodeReview}
                 isAnalyzing={isAnalyzing}
               />
@@ -241,14 +243,19 @@ Please perform a comprehensive code review including security analysis, performa
                       <div className="bg-[#F48120]/10 text-[#F48120] rounded-full p-3 inline-flex">
                         <Robot size={24} />
                       </div>
-                      <h3 className="font-semibold text-lg">Welcome to Code Review Assistant</h3>
+                      <h3 className="font-semibold text-lg">
+                        Welcome to Code Review Assistant
+                      </h3>
                       <p className="text-muted-foreground text-sm">
-                        Get comprehensive code analysis including security, performance, and best practices. Try:
+                        Get comprehensive code analysis including security,
+                        performance, and best practices. Try:
                       </p>
                       <ul className="text-sm text-left space-y-2">
                         <li className="flex items-center gap-2">
                           <span className="text-[#F48120]">•</span>
-                          <span>Submit code in the left panel for analysis</span>
+                          <span>
+                            Submit code in the left panel for analysis
+                          </span>
                         </li>
                         <li className="flex items-center gap-2">
                           <span className="text-[#F48120]">•</span>
@@ -269,125 +276,127 @@ Please perform a comprehensive code review including security analysis, performa
               )}
 
               {agentMessages.map((m, index) => {
-            const isUser = m.role === "user";
-            const showAvatar =
-              index === 0 || agentMessages[index - 1]?.role !== m.role;
+                const isUser = m.role === "user";
+                const showAvatar =
+                  index === 0 || agentMessages[index - 1]?.role !== m.role;
 
-            return (
-              <div key={m.id}>
-                {showDebug && (
-                  <pre className="text-xs text-muted-foreground overflow-scroll">
-                    {JSON.stringify(m, null, 2)}
-                  </pre>
-                )}
-                <div
-                  className={`flex ${isUser ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`flex gap-2 max-w-[85%] ${
-                      isUser ? "flex-row-reverse" : "flex-row"
-                    }`}
-                  >
-                    {showAvatar && !isUser ? (
-                      <Avatar username={"AI"} />
-                    ) : (
-                      !isUser && <div className="w-8" />
+                return (
+                  <div key={m.id}>
+                    {showDebug && (
+                      <pre className="text-xs text-muted-foreground overflow-scroll">
+                        {JSON.stringify(m, null, 2)}
+                      </pre>
                     )}
+                    <div
+                      className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`flex gap-2 max-w-[85%] ${
+                          isUser ? "flex-row-reverse" : "flex-row"
+                        }`}
+                      >
+                        {showAvatar && !isUser ? (
+                          <Avatar username={"AI"} />
+                        ) : (
+                          !isUser && <div className="w-8" />
+                        )}
 
-                    <div>
-                      <div>
-                        {m.parts?.map((part, i) => {
-                          if (part.type === "text") {
-                            return (
-                              // biome-ignore lint/suspicious/noArrayIndexKey: immutable index
-                              <div key={i}>
-                                <Card
-                                  className={`p-3 rounded-md bg-neutral-100 dark:bg-neutral-900 ${
-                                    isUser
-                                      ? "rounded-br-none"
-                                      : "rounded-bl-none border-assistant-border"
-                                  } ${
-                                    part.text.startsWith("scheduled message")
-                                      ? "border-accent/50"
-                                      : ""
-                                  } relative`}
-                                >
-                                  {part.text.startsWith(
-                                    "scheduled message"
-                                  ) && (
-                                    <span className="absolute -top-3 -left-2 text-base">
-                                      🕒
-                                    </span>
-                                  )}
-                                  <MemoizedMarkdown
-                                    id={`${m.id}-${i}`}
-                                    content={part.text.replace(
-                                      /^scheduled message: /,
-                                      ""
-                                    )}
+                        <div>
+                          <div>
+                            {m.parts?.map((part, i) => {
+                              if (part.type === "text") {
+                                return (
+                                  // biome-ignore lint/suspicious/noArrayIndexKey: immutable index
+                                  <div key={i}>
+                                    <Card
+                                      className={`p-3 rounded-md bg-neutral-100 dark:bg-neutral-900 ${
+                                        isUser
+                                          ? "rounded-br-none"
+                                          : "rounded-bl-none border-assistant-border"
+                                      } ${
+                                        part.text.startsWith(
+                                          "scheduled message"
+                                        )
+                                          ? "border-accent/50"
+                                          : ""
+                                      } relative`}
+                                    >
+                                      {part.text.startsWith(
+                                        "scheduled message"
+                                      ) && (
+                                        <span className="absolute -top-3 -left-2 text-base">
+                                          🕒
+                                        </span>
+                                      )}
+                                      <MemoizedMarkdown
+                                        id={`${m.id}-${i}`}
+                                        content={part.text.replace(
+                                          /^scheduled message: /,
+                                          ""
+                                        )}
+                                      />
+                                    </Card>
+                                    <p
+                                      className={`text-xs text-muted-foreground mt-1 ${
+                                        isUser ? "text-right" : "text-left"
+                                      }`}
+                                    >
+                                      {formatTime(
+                                        m.metadata?.createdAt
+                                          ? new Date(m.metadata.createdAt)
+                                          : new Date()
+                                      )}
+                                    </p>
+                                  </div>
+                                );
+                              }
+
+                              if (
+                                isToolUIPart(part) &&
+                                m.id.startsWith("assistant")
+                              ) {
+                                const toolCallId = part.toolCallId;
+                                const toolName = part.type.replace("tool-", "");
+                                const needsConfirmation =
+                                  toolsRequiringConfirmation.includes(
+                                    toolName as keyof typeof tools
+                                  );
+
+                                // Skip rendering the card in debug mode
+                                if (showDebug) return null;
+
+                                return (
+                                  <ToolInvocationCard
+                                    // biome-ignore lint/suspicious/noArrayIndexKey: using index is safe here as the array is static
+                                    key={`${toolCallId}-${i}`}
+                                    toolUIPart={part}
+                                    toolCallId={toolCallId}
+                                    needsConfirmation={needsConfirmation}
+                                    onSubmit={({ toolCallId, result }) => {
+                                      addToolResult({
+                                        tool: part.type.replace("tool-", ""),
+                                        toolCallId,
+                                        output: result
+                                      });
+                                    }}
+                                    addToolResult={(toolCallId, result) => {
+                                      addToolResult({
+                                        tool: part.type.replace("tool-", ""),
+                                        toolCallId,
+                                        output: result
+                                      });
+                                    }}
                                   />
-                                </Card>
-                                <p
-                                  className={`text-xs text-muted-foreground mt-1 ${
-                                    isUser ? "text-right" : "text-left"
-                                  }`}
-                                >
-                                  {formatTime(
-                                    m.metadata?.createdAt
-                                      ? new Date(m.metadata.createdAt)
-                                      : new Date()
-                                  )}
-                                </p>
-                              </div>
-                            );
-                          }
-
-                          if (
-                            isToolUIPart(part) &&
-                            m.id.startsWith("assistant")
-                          ) {
-                            const toolCallId = part.toolCallId;
-                            const toolName = part.type.replace("tool-", "");
-                            const needsConfirmation =
-                              toolsRequiringConfirmation.includes(
-                                toolName as keyof typeof tools
-                              );
-
-                            // Skip rendering the card in debug mode
-                            if (showDebug) return null;
-
-                            return (
-                              <ToolInvocationCard
-                                // biome-ignore lint/suspicious/noArrayIndexKey: using index is safe here as the array is static
-                                key={`${toolCallId}-${i}`}
-                                toolUIPart={part}
-                                toolCallId={toolCallId}
-                                needsConfirmation={needsConfirmation}
-                                onSubmit={({ toolCallId, result }) => {
-                                  addToolResult({
-                                    tool: part.type.replace("tool-", ""),
-                                    toolCallId,
-                                    output: result
-                                  });
-                                }}
-                                addToolResult={(toolCallId, result) => {
-                                  addToolResult({
-                                    tool: part.type.replace("tool-", ""),
-                                    toolCallId,
-                                    output: result
-                                  });
-                                }}
-                              />
-                            );
-                          }
-                          return null;
-                        })}
+                                );
+                              }
+                              return null;
+                            })}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            );
+                );
               })}
               <div ref={messagesEndRef} />
             </div>
@@ -405,61 +414,63 @@ Please perform a comprehensive code review including security analysis, performa
                 }}
                 className="p-3 bg-neutral-50 dark:bg-neutral-900"
               >
-          <div className="flex items-center gap-2">
-            <div className="flex-1 relative">
-              <Textarea
-                disabled={pendingToolCallConfirmation}
-                placeholder={
-                  pendingToolCallConfirmation
-                    ? "Please respond to the tool confirmation above..."
-                    : "Send a message..."
-                }
-                className="flex w-full border border-neutral-200 dark:border-neutral-700 px-3 py-2  ring-offset-background placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 dark:focus-visible:ring-neutral-700 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-2xl !text-base pb-10 dark:bg-neutral-900"
-                value={agentInput}
-                onChange={(e) => {
-                  handleAgentInputChange(e);
-                  // Auto-resize the textarea
-                  e.target.style.height = "auto";
-                  e.target.style.height = `${e.target.scrollHeight}px`;
-                  setTextareaHeight(`${e.target.scrollHeight}px`);
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    handleAgentSubmit(e as unknown as React.FormEvent);
-                    setTextareaHeight("auto"); // Reset height on Enter submission
-                  }
-                }}
-                rows={2}
-                style={{ height: textareaHeight }}
-              />
-              <div className="absolute bottom-0 right-0 p-2 w-fit flex flex-row justify-end">
-                {status === "submitted" || status === "streaming" ? (
-                  <button
-                    type="button"
-                    onClick={stop}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-1.5 h-fit border border-neutral-200 dark:border-neutral-800"
-                    aria-label="Stop generation"
-                  >
-                    <Stop size={16} />
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-1.5 h-fit border border-neutral-200 dark:border-neutral-800"
-                    disabled={pendingToolCallConfirmation || !agentInput.trim()}
-                    aria-label="Send message"
-                  >
-                    <PaperPlaneTilt size={16} />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 relative">
+                    <Textarea
+                      disabled={pendingToolCallConfirmation}
+                      placeholder={
+                        pendingToolCallConfirmation
+                          ? "Please respond to the tool confirmation above..."
+                          : "Send a message..."
+                      }
+                      className="flex w-full border border-neutral-200 dark:border-neutral-700 px-3 py-2  ring-offset-background placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 dark:focus-visible:ring-neutral-700 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm min-h-[24px] max-h-[calc(75dvh)] overflow-hidden resize-none rounded-2xl !text-base pb-10 dark:bg-neutral-900"
+                      value={agentInput}
+                      onChange={(e) => {
+                        handleAgentInputChange(e);
+                        // Auto-resize the textarea
+                        e.target.style.height = "auto";
+                        e.target.style.height = `${e.target.scrollHeight}px`;
+                        setTextareaHeight(`${e.target.scrollHeight}px`);
+                      }}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "Enter" &&
+                          !e.shiftKey &&
+                          !e.nativeEvent.isComposing
+                        ) {
+                          e.preventDefault();
+                          handleAgentSubmit(e as unknown as React.FormEvent);
+                          setTextareaHeight("auto"); // Reset height on Enter submission
+                        }
+                      }}
+                      rows={2}
+                      style={{ height: textareaHeight }}
+                    />
+                    <div className="absolute bottom-0 right-0 p-2 w-fit flex flex-row justify-end">
+                      {status === "submitted" || status === "streaming" ? (
+                        <button
+                          type="button"
+                          onClick={stop}
+                          className="inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-1.5 h-fit border border-neutral-200 dark:border-neutral-800"
+                          aria-label="Stop generation"
+                        >
+                          <Stop size={16} />
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          className="inline-flex items-center cursor-pointer justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-1.5 h-fit border border-neutral-200 dark:border-neutral-800"
+                          disabled={
+                            pendingToolCallConfirmation || !agentInput.trim()
+                          }
+                          aria-label="Send message"
+                        >
+                          <PaperPlaneTilt size={16} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </form>
             </div>
           </div>
@@ -505,10 +516,12 @@ function HasAIConfig() {
                   Cloudflare Workers AI Not Configured
                 </h3>
                 <p className="text-neutral-600 dark:text-neutral-300 mb-1">
-                  The AI binding is not available. This application uses Cloudflare Workers AI with Llama 3.
+                  The AI binding is not available. This application uses
+                  Cloudflare Workers AI with Llama 3.
                 </p>
                 <p className="text-neutral-600 dark:text-neutral-300">
-                  Please ensure your Cloudflare account has Workers AI enabled and the AI binding is configured in{" "}
+                  Please ensure your Cloudflare account has Workers AI enabled
+                  and the AI binding is configured in{" "}
                   <code className="bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded text-red-600 dark:text-red-400 font-mono text-sm">
                     wrangler.jsonc
                   </code>

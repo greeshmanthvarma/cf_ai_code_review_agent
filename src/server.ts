@@ -15,8 +15,7 @@ import {
 } from "ai";
 import { processToolCalls, cleanupMessages } from "./utils";
 import { tools, executions } from "./tools";
-import { createWorkersAI } from 'workers-ai-provider';
-
+import { createWorkersAI } from "workers-ai-provider";
 
 /**
  * Chat Agent implementation that handles real-time AI chat interactions
@@ -29,7 +28,9 @@ export class Chat extends AIChatAgent<Env> {
     onFinish: StreamTextOnFinishCallback<ToolSet>,
     _options?: { abortSignal?: AbortSignal }
   ) {
-    const model = createWorkersAI({ binding: this.env.AI })("@cf/meta/llama-3.1-8b-instruct-fast" as any);
+    const model = createWorkersAI({ binding: this.env.AI })(
+      "@cf/meta/llama-3.1-8b-instruct-fast" as any
+    );
     const allTools = {
       ...tools,
       ...this.mcp.getAITools()
@@ -128,7 +129,11 @@ If the user asks to schedule a task, use the schedule tool to schedule the task.
   /**
    * Store review context and findings
    */
-  async storeReviewContext(sessionId: string, findings: any[], codeMetadata?: any) {
+  async storeReviewContext(
+    sessionId: string,
+    findings: any[],
+    codeMetadata?: any
+  ) {
     const reviewData = {
       sessionId,
       timestamp: new Date().toISOString(),
@@ -139,12 +144,14 @@ If the user asks to schedule a task, use the schedule tool to schedule the task.
 
     try {
       // @ts-ignore
-      const existingReviews = await this.state.storage.get('reviews');
-      const reviews: any[] = Array.isArray(existingReviews) ? existingReviews : [];
+      const existingReviews = await this.state.storage.get("reviews");
+      const reviews: any[] = Array.isArray(existingReviews)
+        ? existingReviews
+        : [];
       // @ts-ignore
       reviews.push(reviewData);
       // @ts-ignore
-      await this.state.storage.put('reviews', reviews);
+      await this.state.storage.put("reviews", reviews);
 
       return {
         success: true,
@@ -166,8 +173,10 @@ If the user asks to schedule a task, use the schedule tool to schedule the task.
   async getReviewHistory(sessionId: string, limit: number = 5) {
     try {
       // @ts-ignore
-      const existingReviews = await this.state.storage.get('reviews');
-      const reviews: any[] = Array.isArray(existingReviews) ? existingReviews : [];
+      const existingReviews = await this.state.storage.get("reviews");
+      const reviews: any[] = Array.isArray(existingReviews)
+        ? existingReviews
+        : [];
       const sessionReviews = reviews
         .filter((review: any) => review.sessionId === sessionId)
         .slice(-limit)

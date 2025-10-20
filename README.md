@@ -24,29 +24,33 @@ An AI-powered code review assistant built with Cloudflare Workers AI and the Age
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - Cloudflare account with Workers AI enabled
 - Wrangler CLI
 
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone <repository-url>
 cd cf-code-review
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Configure Cloudflare:
+
 ```bash
 wrangler login
 ```
 
 4. Deploy to Cloudflare:
+
 ```bash
 npm run deploy
 ```
@@ -54,6 +58,7 @@ npm run deploy
 ### Local Development
 
 1. Start the development server:
+
 ```bash
 npm run start
 ```
@@ -90,4 +95,3 @@ The application requires the following Cloudflare bindings:
 7. **getReviewHistory**: Review history retrieval
 8. **explainConcept**: Educational explanations
 9. **suggestFix**: Code fix recommendations
-

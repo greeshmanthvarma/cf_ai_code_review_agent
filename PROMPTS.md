@@ -18,4 +18,3 @@ I need to implement 9 specific tools:
 
 Help me plan and implement these tools.
 ```
-

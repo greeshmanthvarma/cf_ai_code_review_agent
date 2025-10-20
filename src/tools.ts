@@ -1,18 +1,24 @@
-
 import { tool, type ToolSet } from "ai";
 import { z } from "zod/v3";
 
 import type { Chat } from "./server";
 import { getCurrentAgent } from "agents";
 
-
 const analyzeCodeSecurity = tool({
   name: "analyze_code_security",
-  description: "Performs deep security analysis on code snippets. Checks for SQL injection, XSS, CSRF, authentication issues, insecure dependencies, hardcoded secrets, and other security vulnerabilities.",
+  description:
+    "Performs deep security analysis on code snippets. Checks for SQL injection, XSS, CSRF, authentication issues, insecure dependencies, hardcoded secrets, and other security vulnerabilities.",
   inputSchema: z.object({
     code: z.string().describe("The code snippet to analyze"),
-    language: z.enum(["javascript", "python", "go", "typescript", "rust", "java"]).describe("Programming language of the code"),
-    context: z.string().optional().describe("Additional context about where this code runs (frontend, backend, API, etc.)")
+    language: z
+      .enum(["javascript", "python", "go", "typescript", "rust", "java"])
+      .describe("Programming language of the code"),
+    context: z
+      .string()
+      .optional()
+      .describe(
+        "Additional context about where this code runs (frontend, backend, API, etc.)"
+      )
   }),
   execute: async ({ code, language, context }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -30,14 +36,14 @@ const analyzeCodeSecurity = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const securityPrompt = `Analyze this ${language} code for security vulnerabilities:
 
 \`\`\`${language}
 ${code}
 \`\`\`
 
-Context: ${context || 'No additional context'}
+Context: ${context || "No additional context"}
 
 Please identify:
 1. SQL injection vulnerabilities
@@ -77,21 +83,29 @@ Return findings in this JSON format:
     }
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: securityPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: securityPrompt }],
         max_tokens: 2000,
         temperature: 0.1
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         securityAnalysis: {
           totalFindings: analysis.findings?.length || 0,
-          critical: analysis.findings?.filter((f: any) => f.severity === "critical").length || 0,
-          high: analysis.findings?.filter((f: any) => f.severity === "high").length || 0,
-          medium: analysis.findings?.filter((f: any) => f.severity === "medium").length || 0,
-          low: analysis.findings?.filter((f: any) => f.severity === "low").length || 0,
+          critical:
+            analysis.findings?.filter((f: any) => f.severity === "critical")
+              .length || 0,
+          high:
+            analysis.findings?.filter((f: any) => f.severity === "high")
+              .length || 0,
+          medium:
+            analysis.findings?.filter((f: any) => f.severity === "medium")
+              .length || 0,
+          low:
+            analysis.findings?.filter((f: any) => f.severity === "low")
+              .length || 0,
           findings: analysis.findings || []
         }
       };
@@ -118,11 +132,17 @@ Return findings in this JSON format:
  */
 const analyzeCodePerformance = tool({
   name: "analyze_code_performance",
-  description: "Analyzes code for performance issues including time complexity, space complexity, inefficient algorithms, N+1 queries, memory leaks, and optimization opportunities.",
+  description:
+    "Analyzes code for performance issues including time complexity, space complexity, inefficient algorithms, N+1 queries, memory leaks, and optimization opportunities.",
   inputSchema: z.object({
     code: z.string().describe("The code snippet to analyze"),
     language: z.string().describe("Programming language"),
-    expectedScale: z.string().optional().describe("Expected data scale (e.g., '1000 items', 'millions of records')")
+    expectedScale: z
+      .string()
+      .optional()
+      .describe(
+        "Expected data scale (e.g., '1000 items', 'millions of records')"
+      )
   }),
   execute: async ({ code, language, expectedScale }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -139,14 +159,14 @@ const analyzeCodePerformance = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const performancePrompt = `Analyze this ${language} code for performance issues:
 
 \`\`\`${language}
 ${code}
 \`\`\`
 
-Expected scale: ${expectedScale || 'Not specified'}
+Expected scale: ${expectedScale || "Not specified"}
 
 Please identify:
 1. Time complexity issues (Big O notation)
@@ -174,20 +194,26 @@ Return findings in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: performancePrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: performancePrompt }],
         max_tokens: 2000,
         temperature: 0.1
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         performanceAnalysis: {
           totalFindings: analysis.findings?.length || 0,
-          high: analysis.findings?.filter((f: any) => f.severity === "high").length || 0,
-          medium: analysis.findings?.filter((f: any) => f.severity === "medium").length || 0,
-          low: analysis.findings?.filter((f: any) => f.severity === "low").length || 0,
+          high:
+            analysis.findings?.filter((f: any) => f.severity === "high")
+              .length || 0,
+          medium:
+            analysis.findings?.filter((f: any) => f.severity === "medium")
+              .length || 0,
+          low:
+            analysis.findings?.filter((f: any) => f.severity === "low")
+              .length || 0,
           findings: analysis.findings || []
         }
       };
@@ -213,11 +239,15 @@ Return findings in this JSON format:
  */
 const checkBestPractices = tool({
   name: "check_best_practices",
-  description: "Checks if code follows best practices, design patterns, naming conventions, and language-specific idioms. Provides suggestions for cleaner, more maintainable code.",
+  description:
+    "Checks if code follows best practices, design patterns, naming conventions, and language-specific idioms. Provides suggestions for cleaner, more maintainable code.",
   inputSchema: z.object({
     code: z.string().describe("The code snippet to check"),
     language: z.string().describe("Programming language"),
-    styleGuide: z.enum(["airbnb", "google", "pep8", "standard", "none"]).optional().describe("Preferred style guide to check against")
+    styleGuide: z
+      .enum(["airbnb", "google", "pep8", "standard", "none"])
+      .optional()
+      .describe("Preferred style guide to check against")
   }),
   execute: async ({ code, language, styleGuide }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -233,14 +263,14 @@ const checkBestPractices = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const bestPracticesPrompt = `Analyze this ${language} code for best practices violations:
 
 \`\`\`${language}
 ${code}
 \`\`\`
 
-Style guide: ${styleGuide || 'none'}
+Style guide: ${styleGuide || "none"}
 
 Please check for:
 1. Naming conventions (variables, functions, classes)
@@ -268,19 +298,23 @@ Return findings in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: bestPracticesPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: bestPracticesPrompt }],
         max_tokens: 2000,
         temperature: 0.1
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         bestPracticesAnalysis: {
           totalFindings: analysis.findings?.length || 0,
-          medium: analysis.findings?.filter((f: any) => f.severity === "medium").length || 0,
-          low: analysis.findings?.filter((f: any) => f.severity === "low").length || 0,
+          medium:
+            analysis.findings?.filter((f: any) => f.severity === "medium")
+              .length || 0,
+          low:
+            analysis.findings?.filter((f: any) => f.severity === "low")
+              .length || 0,
           findings: analysis.findings || []
         }
       };
@@ -305,11 +339,15 @@ Return findings in this JSON format:
  */
 const findBugs = tool({
   name: "find_bugs",
-  description: "Performs static analysis to find potential bugs, logic errors, edge cases, null/undefined handling issues, race conditions, and error handling problems.",
+  description:
+    "Performs static analysis to find potential bugs, logic errors, edge cases, null/undefined handling issues, race conditions, and error handling problems.",
   inputSchema: z.object({
     code: z.string().describe("The code snippet to analyze"),
     language: z.string().describe("Programming language"),
-    testCoverage: z.boolean().optional().describe("Whether to suggest test cases for found issues")
+    testCoverage: z
+      .boolean()
+      .optional()
+      .describe("Whether to suggest test cases for found issues")
   }),
   execute: async ({ code, language, testCoverage }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -327,7 +365,7 @@ const findBugs = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const bugDetectionPrompt = `Analyze this ${language} code for potential bugs and logic errors:
 
 \`\`\`${language}
@@ -346,7 +384,7 @@ Please identify:
 9. Type errors
 10. Off-by-one errors
 
-${testCoverage ? 'Also suggest test cases for the identified issues.' : ''}
+${testCoverage ? "Also suggest test cases for the identified issues." : ""}
 
 Return findings in this JSON format:
 {
@@ -363,20 +401,26 @@ Return findings in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: bugDetectionPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: bugDetectionPrompt }],
         max_tokens: 2000,
         temperature: 0.1
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         bugAnalysis: {
           totalFindings: analysis.findings?.length || 0,
-          high: analysis.findings?.filter((f: any) => f.severity === "high").length || 0,
-          medium: analysis.findings?.filter((f: any) => f.severity === "medium").length || 0,
-          low: analysis.findings?.filter((f: any) => f.severity === "low").length || 0,
+          high:
+            analysis.findings?.filter((f: any) => f.severity === "high")
+              .length || 0,
+          medium:
+            analysis.findings?.filter((f: any) => f.severity === "medium")
+              .length || 0,
+          low:
+            analysis.findings?.filter((f: any) => f.severity === "low")
+              .length || 0,
           findings: analysis.findings || [],
           testSuggestions: analysis.testSuggestions || []
         }
@@ -404,11 +448,18 @@ Return findings in this JSON format:
  */
 const searchVulnerabilityDatabase = tool({
   name: "search_vulnerability_database",
-  description: "Searches for known CVEs and vulnerabilities related to dependencies, libraries, or code patterns used in the snippet.",
+  description:
+    "Searches for known CVEs and vulnerabilities related to dependencies, libraries, or code patterns used in the snippet.",
   inputSchema: z.object({
-    dependencies: z.array(z.string()).optional().describe("List of dependencies/packages used"),
+    dependencies: z
+      .array(z.string())
+      .optional()
+      .describe("List of dependencies/packages used"),
     language: z.string().describe("Programming language"),
-    codePattern: z.string().optional().describe("Specific code pattern or function to check")
+    codePattern: z
+      .string()
+      .optional()
+      .describe("Specific code pattern or function to check")
   }),
   execute: async ({ dependencies, language, codePattern }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -424,11 +475,11 @@ const searchVulnerabilityDatabase = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const vulnerabilityPrompt = `Search for known vulnerabilities related to this ${language} code:
 
-Dependencies: ${dependencies ? dependencies.join(', ') : 'Not specified'}
-Code pattern: ${codePattern || 'Not specified'}
+Dependencies: ${dependencies ? dependencies.join(", ") : "Not specified"}
+Code pattern: ${codePattern || "Not specified"}
 
 Please search for:
 1. Known CVEs for the specified dependencies
@@ -452,19 +503,24 @@ Return findings in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: vulnerabilityPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: vulnerabilityPrompt }],
         max_tokens: 2000,
         temperature: 0.1
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         vulnerabilitySearch: {
           totalVulnerabilities: analysis.vulnerabilities?.length || 0,
-          critical: analysis.vulnerabilities?.filter((v: any) => v.severity === "critical").length || 0,
-          high: analysis.vulnerabilities?.filter((v: any) => v.severity === "high").length || 0,
+          critical:
+            analysis.vulnerabilities?.filter(
+              (v: any) => v.severity === "critical"
+            ).length || 0,
+          high:
+            analysis.vulnerabilities?.filter((v: any) => v.severity === "high")
+              .length || 0,
           vulnerabilities: analysis.vulnerabilities || []
         }
       };
@@ -489,21 +545,29 @@ Return findings in this JSON format:
  */
 const storeReviewContext = tool({
   name: "store_review_context",
-  description: "Stores review findings, code context, and analysis results in the session's Durable Object for future reference and conversation continuity.",
+  description:
+    "Stores review findings, code context, and analysis results in the session's Durable Object for future reference and conversation continuity.",
   inputSchema: z.object({
     sessionId: z.string().describe("Current review session ID"),
     findings: z.array(z.any()).describe("List of findings from the review"),
-    codeMetadata: z.object({
-      language: z.string(),
-      lines: z.number(),
-      complexity: z.string().optional()
-    }).optional().describe("Metadata about the reviewed code")
+    codeMetadata: z
+      .object({
+        language: z.string(),
+        lines: z.number(),
+        complexity: z.string().optional()
+      })
+      .optional()
+      .describe("Metadata about the reviewed code")
   }),
   execute: async ({ sessionId, findings, codeMetadata }) => {
     const { agent } = getCurrentAgent<Chat>();
 
     try {
-      const result = await agent!.storeReviewContext(sessionId, findings, codeMetadata);
+      const result = await agent!.storeReviewContext(
+        sessionId,
+        findings,
+        codeMetadata
+      );
       return result;
     } catch (error) {
       console.error("Error storing review context:", error);
@@ -521,7 +585,8 @@ const storeReviewContext = tool({
  */
 const getReviewHistory = tool({
   name: "get_review_history",
-  description: "Retrieves previous code reviews and conversation history from the current session to provide context-aware answers.",
+  description:
+    "Retrieves previous code reviews and conversation history from the current session to provide context-aware answers.",
   inputSchema: z.object({
     sessionId: z.string().describe("Current review session ID"),
     limit: z.number().optional().describe("Number of past reviews to retrieve")
@@ -547,11 +612,22 @@ const getReviewHistory = tool({
  */
 const explainConcept = tool({
   name: "explain_concept",
-  description: "Provides detailed explanations of programming concepts, design patterns, security principles, or best practices mentioned in the review.",
+  description:
+    "Provides detailed explanations of programming concepts, design patterns, security principles, or best practices mentioned in the review.",
   inputSchema: z.object({
-    concept: z.string().describe("The concept to explain (e.g., 'SQL injection', 'time complexity', 'SOLID principles')"),
-    languageContext: z.string().optional().describe("Programming language for context-specific explanation"),
-    detailLevel: z.enum(["brief", "detailed", "expert"]).optional().describe("Level of detail in the explanation")
+    concept: z
+      .string()
+      .describe(
+        "The concept to explain (e.g., 'SQL injection', 'time complexity', 'SOLID principles')"
+      ),
+    languageContext: z
+      .string()
+      .optional()
+      .describe("Programming language for context-specific explanation"),
+    detailLevel: z
+      .enum(["brief", "detailed", "expert"])
+      .optional()
+      .describe("Level of detail in the explanation")
   }),
   execute: async ({ concept, languageContext, detailLevel = "detailed" }) => {
     const { agent } = getCurrentAgent<Chat>();
@@ -570,8 +646,8 @@ const explainConcept = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
-    const explanationPrompt = `Provide a ${detailLevel} explanation of "${concept}" in the context of ${languageContext || 'programming'}.
+
+    const explanationPrompt = `Provide a ${detailLevel} explanation of "${concept}" in the context of ${languageContext || "programming"}.
 
 Please include:
 1. Definition and core concepts
@@ -590,14 +666,14 @@ Return the explanation in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: explanationPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: explanationPrompt }],
         max_tokens: 1500,
         temperature: 0.3
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         conceptExplanation: {
           concept,
@@ -633,7 +709,8 @@ Return the explanation in this JSON format:
  */
 const suggestFix = tool({
   name: "suggest_fix",
-  description: "Generates specific code suggestions and refactored versions to fix identified issues, with before/after examples.",
+  description:
+    "Generates specific code suggestions and refactored versions to fix identified issues, with before/after examples.",
   inputSchema: z.object({
     originalCode: z.string().describe("The problematic code"),
     issueDescription: z.string().describe("Description of the issue to fix"),
@@ -657,7 +734,7 @@ const suggestFix = tool({
       };
     }
     const AI = (agent as any).env?.AI;
-    
+
     const fixPrompt = `Generate a code fix for this ${language} code issue:
 
 Original code:
@@ -683,14 +760,14 @@ Return the fix in this JSON format:
 }`;
 
     try {
-      const response = await AI.run('@cf/meta/llama-3-8b-instruct', {
-        messages: [{ role: 'user', content: fixPrompt }],
+      const response = await AI.run("@cf/meta/llama-3-8b-instruct", {
+        messages: [{ role: "user", content: fixPrompt }],
         max_tokens: 2000,
         temperature: 0.2
       });
 
       const analysis = JSON.parse(response.response);
-      
+
       return {
         codeFix: {
           originalCode,
@@ -709,7 +786,8 @@ Return the fix in this JSON format:
         codeFix: {
           originalCode,
           suggestedFix: "Unable to generate fix at this time",
-          explanation: "Failed to generate code fix. Please try rephrasing the issue description.",
+          explanation:
+            "Failed to generate code fix. Please try rephrasing the issue description.",
           language,
           issueDescription,
           alternatives: [],

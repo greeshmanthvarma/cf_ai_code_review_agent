@@ -1,19 +1,24 @@
-import React, { useState } from 'react';
-import { Button } from '../button/Button';
-import { Textarea } from '../textarea/Textarea';
-import { Select } from '../select/Select';
-import { Card } from '../card/Card';
-import { Label } from '../label/Label';
+import { useState, useId } from "react";
+import { Button } from "../button/Button";
+import { Textarea } from "../textarea/Textarea";
+import { Select } from "../select/Select";
+import { Card } from "../card/Card";
+import { Label } from "../label/Label";
 
 interface CodeReviewInterfaceProps {
   onCodeSubmit: (code: string, language: string, context?: string) => void;
   isAnalyzing?: boolean;
 }
 
-export function CodeReviewInterface({ onCodeSubmit, isAnalyzing }: CodeReviewInterfaceProps) {
-  const [code, setCode] = useState('');
-  const [language, setLanguage] = useState('typescript');
-  const [context, setContext] = useState('');
+export function CodeReviewInterface({
+  onCodeSubmit,
+  isAnalyzing
+}: CodeReviewInterfaceProps) {
+  const [code, setCode] = useState("");
+  const [language, setLanguage] = useState("typescript");
+  const [context, setContext] = useState("");
+  const contextId = useId();
+  const codeId = useId();
 
   const handleSubmit = () => {
     if (code.trim()) {
@@ -43,32 +48,36 @@ function processLargeArray(items) {
   return result;
 }`;
     setCode(exampleCode);
-    setLanguage('javascript');
-    setContext('Backend API with user authentication');
+    setLanguage("javascript");
+    setContext("Backend API with user authentication");
   };
 
   return (
     <Card className="p-6 space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="language">Programming Language</Label>
+        <Label htmlFor="language" title="Programming Language">
+          Programming Language
+        </Label>
         <Select
           value={language}
           onValueChange={setLanguage}
           options={[
-            { value: 'typescript', label: 'TypeScript' },
-            { value: 'javascript', label: 'JavaScript' },
-            { value: 'python', label: 'Python' },
-            { value: 'java', label: 'Java' },
-            { value: 'go', label: 'Go' },
-            { value: 'rust', label: 'Rust' }
+            { value: "typescript", label: "TypeScript" },
+            { value: "javascript", label: "JavaScript" },
+            { value: "python", label: "Python" },
+            { value: "java", label: "Java" },
+            { value: "go", label: "Go" },
+            { value: "rust", label: "Rust" }
           ]}
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="context">Context (Optional)</Label>
+        <Label htmlFor={contextId} title="Context (Optional)">
+          Context (Optional)
+        </Label>
         <Textarea
-          id="context"
+          id={contextId}
           placeholder="e.g., Frontend component, Backend API, Database query, etc."
           value={context}
           onChange={(e) => setContext(e.target.value)}
@@ -77,9 +86,11 @@ function processLargeArray(items) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="code">Code to Review</Label>
+        <Label htmlFor={codeId} title="Code to Review">
+          Code to Review
+        </Label>
         <Textarea
-          id="code"
+          id={codeId}
           placeholder="Paste your code here for analysis..."
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -89,16 +100,16 @@ function processLargeArray(items) {
       </div>
 
       <div className="flex gap-2">
-        <Button 
-          onClick={handleSubmit} 
+        <Button
+          onClick={handleSubmit}
           disabled={!code.trim() || isAnalyzing}
           className="flex-1"
         >
-          {isAnalyzing ? 'Analyzing...' : 'Review Code'}
+          {isAnalyzing ? "Analyzing..." : "Review Code"}
         </Button>
-        <Button 
+        <Button
           onClick={handleExampleCode}
-          variant="outline"
+          variant="secondary"
           disabled={isAnalyzing}
         >
           Load Example
