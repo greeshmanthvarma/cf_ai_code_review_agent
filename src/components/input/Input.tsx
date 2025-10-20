@@ -11,7 +11,7 @@ export type InputProps = Omit<
 > & {
   children?: React.ReactNode;
   className?: string;
-  displayContent?: "items-first" | "items-last"; // used for children of component
+  displayContent?: "items-first" | "items-last";
   initialValue?: string;
   isValid?: boolean;
   onValueChange: ((value: string, isValid: boolean) => void) | undefined;

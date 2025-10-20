@@ -25,6 +25,13 @@
 			}
 		]
 	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "code-review-db",
+			"database_id": "your-database-id-here"
+		}
+	],
 	"migrations": [
 		{
 			"tag": "v1",

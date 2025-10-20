@@ -34,7 +34,6 @@ export const TooltipProvider = ({
       setActiveTooltip(id);
       isTooltipShown.current = true;
     } else {
-      // Apply delay before showing if not focused and not within grace period
       showTimeout.current = window.setTimeout(() => {
         setActiveTooltip(id);
         isTooltipShown.current = true;
@@ -45,11 +44,9 @@ export const TooltipProvider = ({
   const hideTooltip = () => {
     if (showTimeout.current) clearTimeout(showTimeout.current);
 
-    // Hide tooltip immediately when user leaves
     setActiveTooltip(null);
 
     if (isTooltipShown.current) {
-      // Only start grace period if tooltip was actually shown
       isWithinGracePeriod.current = true;
 
       graceTimeout.current = window.setTimeout(() => {

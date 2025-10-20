@@ -3,13 +3,15 @@ import { useState } from "react";
 
 export type OptionProps = {
   value: string;
+  label: string;
 };
 
 export type SelectProps = {
   className?: string;
   options: OptionProps[];
   placeholder?: string;
-  setValue: (value: string) => void;
+  setValue?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   size?: "sm" | "md" | "base";
   value: string;
 };
@@ -19,10 +21,11 @@ export const Select = ({
   options,
   placeholder,
   setValue,
+  onValueChange,
   size = "base",
   value
 }: SelectProps) => {
-  const [isPointer, setIsPointer] = useState(false); // if user is using a pointer device
+  const [isPointer, setIsPointer] = useState(false);
 
   return (
     <select
@@ -49,7 +52,9 @@ export const Select = ({
           size === "base" ? "16px" : size === "md" ? "14px" : "12px"
       }}
       onChange={(e) => {
-        setValue(e.target.value);
+        const newValue = e.target.value;
+        if (setValue) setValue(newValue);
+        if (onValueChange) onValueChange(newValue);
         e.target.blur();
       }}
       value={value}
@@ -58,7 +63,7 @@ export const Select = ({
       {options.map((option, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: TODO
         <option value={option.value} key={index}>
-          {option.value}
+          {option.label}
         </option>
       ))}
     </select>

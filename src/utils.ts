@@ -1,4 +1,3 @@
-// via https://github.com/vercel/ai/blob/main/examples/next-openai/app/api/use-chat-human-in-the-loop/utils.ts
 
 import type {
   UIMessage,
@@ -24,7 +23,7 @@ export async function processToolCalls<Tools extends ToolSet>({
   messages,
   executions
 }: {
-  tools: Tools; // used for type inference
+  tools: Tools;
   dataStream: UIMessageStreamWriter;
   messages: UIMessage[];
   executions: Record<
@@ -41,7 +40,6 @@ export async function processToolCalls<Tools extends ToolSet>({
 
       const processedParts = await Promise.all(
         parts.map(async (part) => {
-          // Only process tool UI parts
           if (!isToolUIPart(part)) return part;
 
           const toolName = part.type.replace(
@@ -49,14 +47,12 @@ export async function processToolCalls<Tools extends ToolSet>({
             ""
           ) as keyof typeof executions;
 
-          // Only process tools that require confirmation (are in executions object) and are in 'input-available' state
           if (!(toolName in executions) || part.state !== "output-available")
             return part;
 
           let result: unknown;
 
           if (part.output === APPROVAL.YES) {
-            // User approved the tool execution
             if (!isValidToolName(toolName, executions)) {
               return part;
             }
@@ -73,7 +69,6 @@ export async function processToolCalls<Tools extends ToolSet>({
           } else if (part.output === APPROVAL.NO) {
             result = "Error: User denied access to tool execution";
           } else {
-            // If no approval input yet, leave the part as-is for user interaction
             return part;
           }
 
@@ -110,7 +105,6 @@ export function cleanupMessages(messages: UIMessage[]): UIMessage[] {
     // Filter out messages with incomplete tool calls
     const hasIncompleteToolCall = message.parts.some((part) => {
       if (!isToolUIPart(part)) return false;
-      // Remove tool calls that are still streaming or awaiting input without results
       return (
         part.state === "input-streaming" ||
         (part.state === "input-available" && !part.output && !part.errorText)

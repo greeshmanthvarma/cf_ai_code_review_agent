@@ -16,16 +16,16 @@ export const Tooltip = ({ children, className, content, id }: TooltipProps) => {
   );
   const [positionY, setPositionY] = useState<"top" | "bottom">("top");
   const [isHoverAvailable, setIsHoverAvailable] = useState(false); // if hover state exists
-  const [isPointer, setIsPointer] = useState(false); // if user is using a pointer device
+  const [isPointer, setIsPointer] = useState(false);
 
   const tooltipRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setIsHoverAvailable(window.matchMedia("(hover: hover)").matches); // check if hover state is available
+    setIsHoverAvailable(window.matchMedia("(hover: hover)").matches);
   }, []);
 
   const tooltipIdentifier = id ? id + content : content;
-  const tooltipId = `tooltip-${id || content.replace(/\s+/g, "-")}`; // used for ARIA
+  const tooltipId = `tooltip-${id || content.replace(/\s+/g, "-")}`;
 
   const isVisible = activeTooltip === tooltipIdentifier;
 
@@ -71,9 +71,8 @@ export const Tooltip = ({ children, className, content, id }: TooltipProps) => {
       }}
       onPointerUp={() => setIsPointer(false)}
       onFocus={() => {
-        // only allow tooltips when hover state is available
         if (isHoverAvailable) {
-          isPointer // if user clicks with a mouse, do not auto-populate tooltip
+          isPointer
             ? showTooltip(tooltipIdentifier, false)
             : showTooltip(tooltipIdentifier, true);
         } else {

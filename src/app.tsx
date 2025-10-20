@@ -14,6 +14,7 @@ import { Toggle } from "@/components/toggle/Toggle";
 import { Textarea } from "@/components/textarea/Textarea";
 import { MemoizedMarkdown } from "@/components/memoized-markdown";
 import { ToolInvocationCard } from "@/components/tool-invocation-card/ToolInvocationCard";
+import { CodeReviewInterface } from "@/components/code-review/CodeReviewInterface";
 
 // Icon imports
 import {
@@ -23,23 +24,21 @@ import {
   Sun,
   Trash,
   PaperPlaneTilt,
-  Stop
+  Stop,
+  Code,
+  ChatCircle
 } from "@phosphor-icons/react";
 
-// List of tools that require human confirmation
-// NOTE: this should match the tools that don't have execute functions in tools.ts
-const toolsRequiringConfirmation: (keyof typeof tools)[] = [
-  "getWeatherInformation"
-];
+const toolsRequiringConfirmation: (keyof typeof tools)[] = [];
 
 export default function Chat() {
   const [theme, setTheme] = useState<"dark" | "light">(() => {
-    // Check localStorage first, default to dark if not found
     const savedTheme = localStorage.getItem("theme");
     return (savedTheme as "dark" | "light") || "dark";
   });
   const [showDebug, setShowDebug] = useState(false);
   const [textareaHeight, setTextareaHeight] = useState("auto");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -47,7 +46,6 @@ export default function Chat() {
   }, []);
 
   useEffect(() => {
-    // Apply theme class on mount and when theme changes
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
       document.documentElement.classList.remove("light");
@@ -103,6 +101,27 @@ export default function Chat() {
     );
   };
 
+  const handleCodeReview = async (code: string, language: string, context?: string) => {
+    setIsAnalyzing(true);
+    const reviewPrompt = `Please review this ${language} code:
+
+\`\`\`${language}
+${code}
+\`\`\`
+
+Context: ${context || 'No additional context provided'}
+
+Please perform a comprehensive code review including security analysis, performance checks, bug detection, and best practices verification.`;
+
+    await sendMessage(
+      {
+        role: "user",
+        parts: [{ type: "text", text: reviewPrompt }]
+      }
+    );
+    setIsAnalyzing(false);
+  };
+
   const {
     messages: agentMessages,
     addToolResult,
@@ -124,7 +143,6 @@ export default function Chat() {
       (part) =>
         isToolUIPart(part) &&
         part.state === "input-available" &&
-        // Manual check inside the component
         toolsRequiringConfirmation.includes(
           part.type.replace("tool-", "") as keyof typeof tools
         )
@@ -137,8 +155,8 @@ export default function Chat() {
 
   return (
     <div className="h-[100vh] w-full p-4 flex justify-center items-center bg-fixed overflow-hidden">
-      <HasOpenAIKey />
-      <div className="h-[calc(100vh-2rem)] w-full mx-auto max-w-lg flex flex-col shadow-xl rounded-md overflow-hidden relative border border-neutral-300 dark:border-neutral-800">
+      <HasAIConfig />
+      <div className="h-[calc(100vh-2rem)] w-full mx-auto max-w-7xl flex flex-col shadow-xl rounded-md overflow-hidden relative border border-neutral-300 dark:border-neutral-800">
         <div className="px-4 py-3 border-b border-neutral-300 dark:border-neutral-800 flex items-center gap-3 sticky top-0 z-10">
           <div className="flex items-center justify-center h-8 w-8">
             <svg
@@ -159,7 +177,7 @@ export default function Chat() {
           </div>
 
           <div className="flex-1">
-            <h2 className="font-semibold text-base">AI Chat Agent</h2>
+            <h2 className="font-semibold text-base">Code Review Assistant</h2>
           </div>
 
           <div className="flex items-center gap-2 mr-2">
@@ -192,36 +210,65 @@ export default function Chat() {
           </Button>
         </div>
 
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24 max-h-[calc(100vh-10rem)]">
-          {agentMessages.length === 0 && (
-            <div className="h-full flex items-center justify-center">
-              <Card className="p-6 max-w-md mx-auto bg-neutral-100 dark:bg-neutral-900">
-                <div className="text-center space-y-4">
-                  <div className="bg-[#F48120]/10 text-[#F48120] rounded-full p-3 inline-flex">
-                    <Robot size={24} />
-                  </div>
-                  <h3 className="font-semibold text-lg">Welcome to AI Chat</h3>
-                  <p className="text-muted-foreground text-sm">
-                    Start a conversation with your AI assistant. Try asking
-                    about:
-                  </p>
-                  <ul className="text-sm text-left space-y-2">
-                    <li className="flex items-center gap-2">
-                      <span className="text-[#F48120]">•</span>
-                      <span>Weather information for any city</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="text-[#F48120]">•</span>
-                      <span>Local time in different locations</span>
-                    </li>
-                  </ul>
-                </div>
-              </Card>
+        <div className="flex-1 flex overflow-hidden">
+          <div className="w-1/2 border-r border-neutral-300 dark:border-neutral-800 flex flex-col min-h-0">
+            <div className="p-3 border-b border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 flex-shrink-0">
+              <h3 className="font-semibold text-sm flex items-center gap-2">
+                <Code size={16} />
+                Code Review
+              </h3>
             </div>
-          )}
+            <div className="flex-1 overflow-y-auto p-4 min-h-0">
+              <CodeReviewInterface 
+                onCodeSubmit={handleCodeReview}
+                isAnalyzing={isAnalyzing}
+              />
+            </div>
+          </div>
 
-          {agentMessages.map((m, index) => {
+          <div className="w-1/2 flex flex-col min-h-0">
+            <div className="p-3 border-b border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 flex-shrink-0">
+              <h3 className="font-semibold text-sm flex items-center gap-2">
+                <ChatCircle size={16} />
+                Chat Assistant
+              </h3>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+              {agentMessages.length === 0 && (
+                <div className="h-full flex items-center justify-center">
+                  <Card className="p-6 max-w-md mx-auto bg-neutral-100 dark:bg-neutral-900">
+                    <div className="text-center space-y-4">
+                      <div className="bg-[#F48120]/10 text-[#F48120] rounded-full p-3 inline-flex">
+                        <Robot size={24} />
+                      </div>
+                      <h3 className="font-semibold text-lg">Welcome to Code Review Assistant</h3>
+                      <p className="text-muted-foreground text-sm">
+                        Get comprehensive code analysis including security, performance, and best practices. Try:
+                      </p>
+                      <ul className="text-sm text-left space-y-2">
+                        <li className="flex items-center gap-2">
+                          <span className="text-[#F48120]">•</span>
+                          <span>Submit code in the left panel for analysis</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span className="text-[#F48120]">•</span>
+                          <span>Ask about security vulnerabilities</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span className="text-[#F48120]">•</span>
+                          <span>Get performance optimization suggestions</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <span className="text-[#F48120]">•</span>
+                          <span>Learn about coding best practices</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </Card>
+                </div>
+              )}
+
+              {agentMessages.map((m, index) => {
             const isUser = m.role === "user";
             const showAvatar =
               index === 0 || agentMessages[index - 1]?.role !== m.role;
@@ -341,23 +388,23 @@ export default function Chat() {
                 </div>
               </div>
             );
-          })}
-          <div ref={messagesEndRef} />
-        </div>
+              })}
+              <div ref={messagesEndRef} />
+            </div>
 
-        {/* Input Area */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleAgentSubmit(e, {
-              annotations: {
-                hello: "world"
-              }
-            });
-            setTextareaHeight("auto"); // Reset height after submission
-          }}
-          className="p-3 bg-neutral-50 absolute bottom-0 left-0 right-0 z-10 border-t border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900"
-        >
+            <div className="flex-shrink-0 border-t border-neutral-300 dark:border-neutral-800">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAgentSubmit(e, {
+                    annotations: {
+                      hello: "world"
+                    }
+                  });
+                  setTextareaHeight("auto");
+                }}
+                className="p-3 bg-neutral-50 dark:bg-neutral-900"
+              >
           <div className="flex items-center gap-2">
             <div className="flex-1 relative">
               <Textarea
@@ -413,20 +460,23 @@ export default function Chat() {
               </div>
             </div>
           </div>
-        </form>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-const hasOpenAiKeyPromise = fetch("/check-open-ai-key").then((res) =>
-  res.json<{ success: boolean }>()
+const hasAIConfigPromise = fetch("/check-ai-config").then((res) =>
+  res.json<{ success: boolean; provider: string; model: string }>()
 );
 
-function HasOpenAIKey() {
-  const hasOpenAiKey = use(hasOpenAiKeyPromise);
+function HasAIConfig() {
+  const aiConfig = use(hasAIConfigPromise);
 
-  if (!hasOpenAiKey.success) {
+  if (!aiConfig.success) {
     return (
       <div className="fixed top-0 left-0 right-0 z-50 bg-red-500/10 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto p-4">
@@ -452,36 +502,21 @@ function HasOpenAIKey() {
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-2">
-                  OpenAI API Key Not Configured
+                  Cloudflare Workers AI Not Configured
                 </h3>
                 <p className="text-neutral-600 dark:text-neutral-300 mb-1">
-                  Requests to the API, including from the frontend UI, will not
-                  work until an OpenAI API key is configured.
+                  The AI binding is not available. This application uses Cloudflare Workers AI with Llama 3.
                 </p>
                 <p className="text-neutral-600 dark:text-neutral-300">
-                  Please configure an OpenAI API key by setting a{" "}
-                  <a
-                    href="https://developers.cloudflare.com/workers/configuration/secrets/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-600 dark:text-red-400"
-                  >
-                    secret
-                  </a>{" "}
-                  named{" "}
+                  Please ensure your Cloudflare account has Workers AI enabled and the AI binding is configured in{" "}
                   <code className="bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded text-red-600 dark:text-red-400 font-mono text-sm">
-                    OPENAI_API_KEY
+                    wrangler.jsonc
                   </code>
                   . <br />
-                  You can also use a different model provider by following these{" "}
-                  <a
-                    href="https://github.com/cloudflare/agents-starter?tab=readme-ov-file#use-a-different-ai-model-provider"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-600 dark:text-red-400"
-                  >
-                    instructions.
-                  </a>
+                  The AI binding should be configured as:{" "}
+                  <code className="bg-red-100 dark:bg-red-900/30 px-1.5 py-0.5 rounded text-red-600 dark:text-red-400 font-mono text-sm">
+                    "ai": {`{"binding": "AI"}`}
+                  </code>
                 </p>
               </div>
             </div>

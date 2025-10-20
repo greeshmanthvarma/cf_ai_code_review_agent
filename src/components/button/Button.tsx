@@ -7,7 +7,7 @@ export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   as?: React.ElementType;
   children?: React.ReactNode;
   className?: string;
-  displayContent?: "items-first" | "items-last"; // used for children of component
+  displayContent?: "items-first" | "items-last";
   external?: boolean;
   href?: string;
   loading?: boolean;
